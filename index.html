@@ -1,0 +1,439 @@
+<title>The z9 Rung</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+  :root{
+    --ground:#F2F4F2; --surface:#FBFCFB; --sunk:#E8ECEA;
+    --ink:#131E26; --body:#28363F; --muted:#5F7078; --faint:#8697A0;
+    --rule:#D3DAD7; --rule-strong:#B6C1BD;
+    --water:#2E6F8E; --water-soft:#DCE9EF;
+    --road:#B4682A; --road-soft:#F4E6D8;
+    --dead:#C0392B;
+    --good:#3F7A54;
+    --shadow:0 1px 2px rgba(19,30,38,.06),0 8px 24px -16px rgba(19,30,38,.28);
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E1519; --surface:#151E23; --sunk:#1B262C;
+      --ink:#E8EFF1; --body:#C3D0D6; --muted:#8FA2AB; --faint:#6B7D86;
+      --rule:#26333A; --rule-strong:#36464E;
+      --water:#74B4D2; --water-soft:#16303C;
+      --road:#DB9A5E; --road-soft:#352415;
+      --dead:#E4726A; --good:#7FBE95;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.7);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E1519; --surface:#151E23; --sunk:#1B262C;
+    --ink:#E8EFF1; --body:#C3D0D6; --muted:#8FA2AB; --faint:#6B7D86;
+    --rule:#26333A; --rule-strong:#36464E;
+    --water:#74B4D2; --water-soft:#16303C;
+    --road:#DB9A5E; --road-soft:#352415;
+    --dead:#E4726A; --good:#7FBE95;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.7);
+  }
+
+  *{box-sizing:border-box}
+  body{
+    background:var(--ground); color:var(--body);
+    font-family:"Source Serif 4",Georgia,serif; font-size:17px; line-height:1.62;
+    margin:0; padding:0 24px 96px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  .wide{max-width:1000px;margin:0 auto}
+
+  h1,h2,h3,.eyebrow,.lede,th,.tag,figcaption,.k{font-family:Archivo,"Helvetica Neue",Arial,sans-serif}
+
+  header{padding:72px 0 40px;border-bottom:1px solid var(--rule)}
+  .eyebrow{
+    font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--water);margin:0 0 18px
+  }
+  h1{
+    font-size:clamp(40px,7vw,62px);font-weight:700;letter-spacing:-.028em;line-height:1.02;
+    color:var(--ink);margin:0 0 20px;text-wrap:balance
+  }
+  .lede{font-size:20px;line-height:1.5;color:var(--muted);font-weight:500;margin:0;text-wrap:balance}
+  .meta{
+    margin-top:28px;font-family:"JetBrains Mono",ui-monospace,monospace;
+    font-size:12px;color:var(--faint);letter-spacing:.02em
+  }
+
+  h2{
+    font-size:13px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--muted);margin:64px 0 8px;padding-bottom:10px;border-bottom:1px solid var(--rule)
+  }
+  h3{font-size:23px;font-weight:600;letter-spacing:-.015em;color:var(--ink);margin:36px 0 12px;text-wrap:balance}
+  p{margin:0 0 18px}
+  strong{color:var(--ink);font-weight:600}
+  a{color:var(--water)}
+
+  .k{
+    font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.87em;
+    background:var(--sunk);padding:1px 5px;border-radius:3px;color:var(--ink);
+    white-space:nowrap
+  }
+  .cite{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;color:var(--faint);white-space:nowrap}
+
+  .callout{
+    background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--water);
+    border-radius:0 6px 6px 0;padding:20px 24px;margin:28px 0;box-shadow:var(--shadow)
+  }
+  .callout.warn{border-left-color:var(--road)}
+  .callout.stop{border-left-color:var(--dead)}
+  .callout p:last-child{margin-bottom:0}
+  .callout .h{
+    font-family:Archivo,sans-serif;font-size:11px;font-weight:700;letter-spacing:.13em;
+    text-transform:uppercase;color:var(--water);margin:0 0 8px
+  }
+  .callout.warn .h{color:var(--road)}
+  .callout.stop .h{color:var(--dead)}
+
+  .tbl{overflow-x:auto;margin:24px 0;border:1px solid var(--rule);border-radius:6px;background:var(--surface)}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;font-family:Archivo,sans-serif}
+  th{
+    text-align:left;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);padding:12px 16px;border-bottom:1px solid var(--rule-strong);white-space:nowrap
+  }
+  td{padding:11px 16px;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--body)}
+  tr:last-child td{border-bottom:none}
+  td.num{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  .tag{
+    display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    padding:2px 7px;border-radius:3px;white-space:nowrap
+  }
+  .tag.fixed{background:var(--water-soft);color:var(--water)}
+  .tag.stale{background:var(--road-soft);color:var(--road)}
+  .tag.open{background:var(--sunk);color:var(--muted)}
+
+  figure{margin:36px 0}
+  figure svg{display:block;width:100%;max-width:100%;height:auto}
+  figcaption{
+    font-size:13px;color:var(--muted);margin-top:14px;line-height:1.5;
+    padding-left:14px;border-left:2px solid var(--rule-strong)
+  }
+
+  ol,ul{margin:0 0 18px;padding-left:22px}
+  li{margin-bottom:9px}
+
+  pre{
+    background:var(--surface);border:1px solid var(--rule);border-radius:6px;
+    padding:16px 18px;overflow-x:auto;margin:20px 0;
+    font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.6;color:var(--ink)
+  }
+  .del{color:var(--dead)}
+  .add{color:var(--good)}
+
+  footer{margin-top:72px;padding-top:24px;border-top:1px solid var(--rule);font-size:13px;color:var(--faint)}
+
+  @media print{
+    body{background:#fff;color:#1a1a1a;font-size:11pt;padding:0}
+    header{padding-top:0}
+    h2{margin-top:28pt}
+    .callout,.tbl,pre{box-shadow:none;break-inside:avoid}
+    figure{break-inside:avoid}
+  }
+</style>
+
+<div class="wrap">
+<header>
+  <p class="eyebrow">facett · map LOD · design note</p>
+  <h1>The z9 Rung</h1>
+  <p class="lede">The draw filter has four steps and the camera has nineteen. The fix that was asked for was z3–z15. The fix that is actually free is one rung at z9 — and three of the premises behind the original question are already dead.</p>
+  <p class="meta">2026-08-25 · facett-map · korp · znippy-zoomies/osm-katana · every claim carries file:line</p>
+</header>
+
+<h2>Summary</h2>
+
+<p><strong>What was asked:</strong> respace the LOD tiers across z3–z15, because four draw tiers against a fourteen-step camera leaves the filter unchanged for most of the zoom range.</p>
+
+<p><strong>What the code says:</strong> the dead zone is real, but it is <em>z7–z11</em>, not the whole range — and the free fix is a single new tier step at <strong>z9</strong>, because z9 is already a rung in the served tile pyramid. Extending to z3 is not free: <strong>there is no data below z6.</strong></p>
+
+<div class="callout stop">
+  <p class="h">Three premises behind the original question are stale</p>
+  <p>The waterway "blue hairball" is <strong>fixed</strong>. OSM <span class="k">layer</span>/<span class="k">bridge</span>/<span class="k">tunnel</span> <strong>are read</strong>, so draw order no longer follows load order. And the pyramid is <strong>four rungs [6, 9, 12, 15]</strong>, not a continuous z2–z15 range. Anything built on the older write-up needs re-reading first.</p>
+</div>
+
+<h2>Corrections first</h2>
+
+<div class="tbl">
+<table>
+  <thead><tr><th>Earlier claim</th><th>Status</th><th>What the code says</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="k">waterway</span> is one branch at <span class="k">Lod::Region</span> — ditch, river and canal all the same</td>
+      <td><span class="tag fixed">Fixed</span></td>
+      <td>Now a seven-arm match spanning <strong>all four tiers</strong>: river → Country, canal → Region, stream → City, ditch/drain → Detail. <span class="cite">style.rs:642-670</span></td>
+    </tr>
+    <tr>
+      <td><span class="k">layer</span>/<span class="k">bridge</span>/<span class="k">tunnel</span> read nowhere; paint order = load order</td>
+      <td><span class="tag fixed">Fixed</span></td>
+      <td>Parsed into <span class="k">OsmZ</span>, wired into every real-OSM way, and it <em>dominates</em> the paint key at <span class="k">LAYER_STEP = 100_000</span>. <span class="cite">paint_order.rs:137-190, 236-239; lib.rs:672</span></td>
+    </tr>
+    <tr>
+      <td>Tile pyramid spans z2–z15</td>
+      <td><span class="tag stale">Wrong</span></td>
+      <td>The cut pyramid is <strong>four rungs, [6, 9, 12, 15]</strong>. The z0–z19 range is the client viewport quantiser, not data. <span class="cite">korp/src/map_tiles.rs:325</span></td>
+    </tr>
+    <tr>
+      <td>GPU cull lives in <span class="k">facett-map/src/gpu/cull.wgsl</span></td>
+      <td><span class="tag stale">Wrong path</span></td>
+      <td>It is in facett-core. The gate itself is real: <span class="k">if m.lod &gt; vp.lod { return false; }</span> <span class="cite">facett-core/src/render/gpu/cull.wgsl:132</span></td>
+    </tr>
+    <tr>
+      <td>z2–z10 = 1.43 GB = 3% of cache; z14 alone = 71%</td>
+      <td><span class="tag stale">Unsourced</span></td>
+      <td>No such breakdown exists in-tree. Real measured figures nearby: whole Sweden pyramid <strong>48 GB</strong>; z12 = 3.7 GB / 28 488 tiles; z15 = 44 GB / 1 560 677 tiles. <span class="cite">map_cache.rs:394; map_scene.rs:1077-1080</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p>The stale sentences are also still <em>inside the source</em>, which is how they keep getting re-quoted: <span class="cite">cull.wgsl:63</span> still names three tiers, <span class="cite">layer.rs:472</span> and <span class="cite">style.rs:21</span> still say "country / region / city", and <span class="cite">style.rs:786</span> still claims <span class="k">Lod</span> has three steps. Those comments should be corrected in the same change.</p>
+
+</div>
+
+<div class="wide">
+<figure>
+<svg viewBox="0 0 1000 340" role="img" aria-label="Zoom axis z0 to z19 showing the served pyramid rungs at 6, 9, 12 and 15, the current draw tier steps at 0, 6, 12 and 15 leaving z7 to z11 unfiltered, and the proposed new tier step at z9 landing on the existing pyramid rung.">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <polygon points="0,1 9,5 0,9" fill="currentColor"/>
+    </marker>
+  </defs>
+
+  <!-- ===== axis ===== -->
+  <text x="0" y="18" font-family="Archivo,sans-serif" font-size="12" font-weight="600" fill="currentColor" opacity=".55" letter-spacing="1.4">CAMERA ZOOM</text>
+  <line x1="0" y1="42" x2="960" y2="42" stroke="currentColor" stroke-width="1" opacity=".3" marker-end="url(#ar)"/>
+  <!-- ticks every z, 0..19 at 48px -->
+  <g font-family="JetBrains Mono,monospace" font-size="11" fill="currentColor" text-anchor="middle">
+    <g opacity=".45">
+      <line x1="0"   y1="36" x2="0"   y2="48" stroke="currentColor"/><text x="0"   y="32">z0</text>
+      <line x1="144" y1="36" x2="144" y2="48" stroke="currentColor"/><text x="144" y="32">z3</text>
+      <line x1="288" y1="36" x2="288" y2="48" stroke="currentColor"/><text x="288" y="32">z6</text>
+      <line x1="432" y1="36" x2="432" y2="48" stroke="currentColor"/><text x="432" y="32">z9</text>
+      <line x1="576" y1="36" x2="576" y2="48" stroke="currentColor"/><text x="576" y="32">z12</text>
+      <line x1="720" y1="36" x2="720" y2="48" stroke="currentColor"/><text x="720" y="32">z15</text>
+      <line x1="912" y1="36" x2="912" y2="48" stroke="currentColor"/><text x="912" y="32">z19</text>
+    </g>
+  </g>
+
+  <!-- ===== row 1: served data ===== -->
+  <text x="0" y="86" font-family="Archivo,sans-serif" font-size="12" font-weight="600" fill="currentColor" letter-spacing=".6">SERVED PYRAMID</text>
+  <text x="0" y="102" font-family="JetBrains Mono,monospace" font-size="10.5" fill="currentColor" opacity=".5">[6, 9, 12, 15]</text>
+
+  <!-- no data band z0..z6 -->
+  <rect x="0" y="112" width="288" height="26" fill="currentColor" opacity=".07"/>
+  <line x1="0" y1="112" x2="288" y2="138" stroke="currentColor" stroke-width=".7" opacity=".22"/>
+  <line x1="0" y1="138" x2="288" y2="112" stroke="currentColor" stroke-width=".7" opacity=".22"/>
+  <text x="144" y="129" font-family="Archivo,sans-serif" font-size="11.5" font-weight="600" fill="currentColor" opacity=".55" text-anchor="middle">no data below z6</text>
+
+  <!-- data band z6..z15 -->
+  <rect x="288" y="112" width="432" height="26" rx="2" fill="#2E6F8E" opacity=".16"/>
+  <g fill="#2E6F8E">
+    <circle cx="288" cy="125" r="5"/><circle cx="432" cy="125" r="5"/>
+    <circle cx="576" cy="125" r="5"/><circle cx="720" cy="125" r="5"/>
+  </g>
+  <!-- beyond data -->
+  <rect x="720" y="112" width="240" height="26" fill="currentColor" opacity=".05"/>
+  <text x="840" y="129" font-family="Archivo,sans-serif" font-size="11" fill="currentColor" opacity=".45" text-anchor="middle">camera can go here, data cannot</text>
+
+  <!-- ===== row 2: current tiers ===== -->
+  <text x="0" y="180" font-family="Archivo,sans-serif" font-size="12" font-weight="600" fill="currentColor" letter-spacing=".6">DRAW TIERS TODAY</text>
+  <text x="0" y="196" font-family="JetBrains Mono,monospace" font-size="10.5" fill="currentColor" opacity=".5">[0, 6, 12, 15]</text>
+
+  <g font-family="Archivo,sans-serif" font-size="11.5" font-weight="600" text-anchor="middle">
+    <rect x="0"   y="206" width="286" height="28" rx="2" fill="currentColor" opacity=".1"/>
+    <text x="143" y="224" fill="currentColor">Country</text>
+    <rect x="288" y="206" width="286" height="28" rx="2" fill="currentColor" opacity=".1"/>
+    <text x="431" y="224" fill="currentColor">Region</text>
+    <rect x="576" y="206" width="142" height="28" rx="2" fill="currentColor" opacity=".1"/>
+    <text x="647" y="224" fill="currentColor">City</text>
+    <rect x="720" y="206" width="240" height="28" rx="2" fill="currentColor" opacity=".1"/>
+    <text x="840" y="224" fill="currentColor">Detail</text>
+  </g>
+
+  <!-- dead zone bracket over z6..z12 -->
+  <g stroke="#C0392B" fill="none" stroke-width="1.4">
+    <path d="M292 250 L292 258 L570 258 L570 250"/>
+  </g>
+  <text x="431" y="274" font-family="Archivo,sans-serif" font-size="12" font-weight="700" fill="#C0392B" text-anchor="middle">z7–z11 · the filter never changes</text>
+  <text x="431" y="290" font-family="Archivo,sans-serif" font-size="11" fill="#C0392B" opacity=".8" text-anchor="middle">five camera steps, one draw tier — and a served rung sits unused at z9</text>
+
+  <!-- ===== row 3: proposal ===== -->
+  <text x="0" y="322" font-family="Archivo,sans-serif" font-size="12" font-weight="600" fill="currentColor" letter-spacing=".6">PROPOSED</text>
+  <text x="96" y="322" font-family="JetBrains Mono,monospace" font-size="11" fill="#2E6F8E" font-weight="700">[0, 6, 9, 12, 15]</text>
+  <line x1="432" y1="300" x2="432" y2="140" stroke="#2E6F8E" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <circle cx="432" cy="312" r="5.5" fill="#2E6F8E"/>
+  <text x="452" y="316" font-family="Archivo,sans-serif" font-size="11.5" font-weight="600" fill="#2E6F8E">new step lands on the rung that is already cut and already served</text>
+</svg>
+<figcaption>The served pyramid has four rungs; the draw filter has four steps; only three of them line up. z9 is cut, stored and served today, and no draw tier changes there — so the camera crosses a real data boundary and the filter does not move. The proposed step costs no re-cut because the data is already on disk.</figcaption>
+</figure>
+</div>
+
+<div class="wrap">
+
+<h2>Why z9 and not z3</h2>
+
+<p>The tier ladder is not free to move, because a test binds it to the pyramid. <span class="cite">korp/tests/lod_one_threshold.rs:107</span> asserts, for every camera in hundredths from the pyramid floor to z19:</p>
+
+<pre>view_lod_tier(lod_level(pyramid, z)) == view_lod_tier(z)</pre>
+
+<p>In words: <strong>the tier you draw at must equal the tier of the pyramid level you fetched.</strong> That holds exactly when every tier rung at or above the pyramid floor coincides with a pyramid rung, and no tier boundary falls strictly between two rungs. Today <span class="k">{6,12,15}</span> ⊆ <span class="k">{6,9,12,15}</span>, so it passes.</p>
+
+<p>This is what makes z9 special and z13 expensive:</p>
+
+<ul>
+  <li><strong>A step at z9 passes the law for free.</strong> z9 is already a pyramid rung.</li>
+  <li><strong>A step at z8, z10, z11 or z13 turns the law red</strong> — and satisfying it means re-cutting the pyramid, which is a 44 GB job at the deep end. <span class="cite">map_scene.rs:1078</span></li>
+  <li><strong>A step at z3 is not swept by the law at all</strong> (it is below the pyramid floor) so it would pass — and draw nothing new, because <span class="k">lod_level</span> clamps <em>up</em> to z6. It would be a tier with no data behind it. <span class="cite">layer.rs:465-471</span></li>
+</ul>
+
+<div class="callout">
+  <p class="h">The one-line version</p>
+  <p>z3–z15 cannot be bought with a constant. z9 can. Everything below z6 needs a new coarse rung in the cut before a tier there means anything — that is an osm-katana change, not a facett one.</p>
+</div>
+
+<h2>The change</h2>
+
+<pre><span class="del">- pub const LOD_COUNT: usize = 4;</span>
+<span class="add">+ pub const LOD_COUNT: usize = 5;</span>          <span style="opacity:.5">// style.rs:66</span>
+
+<span class="del">- pub const LOD_TIER_ZOOMS: [u8; LOD_COUNT] = [0, 6, 12, 15];</span>
+<span class="add">+ pub const LOD_TIER_ZOOMS: [u8; LOD_COUNT] = [0, 6, 9, 12, 15];</span>   <span style="opacity:.5">// layer.rs:490</span></pre>
+
+<p>The GPU needs nothing. <span class="k">Lod</span> is a full <span class="k">u32</span> field in both <span class="k">WayMeta</span> and <span class="k">ViewportCull</span> — not bit-packed, no budget to blow. <span class="cite">cull.wgsl:63, :75</span> The vertex attributes carry no lod at all. The indirect draw stopped reading the per-tier prefix table when the compute cull landed.</p>
+
+<p>Three sites break <em>loudly</em>, which is the good kind: <span class="k">Lod::ALL</span> needs a fifth entry <span class="cite">style.rs:70</span>, <span class="k">LOD_TIER_ZOOMS</span> is a length mismatch <span class="cite">layer.rs:490</span>, and an exhaustive <span class="k">match lod</span> over the four scale-metric distances stops compiling <span class="cite">facett-map3d/src/lib.rs:4423</span>. Everything that is written as an array over <span class="k">LOD_COUNT</span> — the index tiers, the way grids, the GPU per-tier ends — adapts by itself.</p>
+
+<div class="callout warn">
+  <p class="h">The one site that breaks silently — fix this first</p>
+  <p><span class="cite">paint_order.rs:100-102</span> is <span class="k">fn tier_rank(lod) -&gt; i32 { (3 - lod.clamp(0,3)) * 10 }</span>. The <span class="k">3</span> is hardcoded twice, and the line-band class spacing it has to fit inside is <strong>50</strong>, not the 100 its own doc comment claims <span class="cite">paint_order.rs:120-131</span>.</p>
+  <p>Five tiers give a maximum offset of 40 and still fit — with ten units to spare. <strong>Six tiers give exactly 50 and collide</strong>, so a Country-tier coastline would sort into the same band as a Detail-tier waterway. It compiles, no test catches it (the only assertions are three ordering comparisons at <span class="cite">paint_order.rs:328-333</span>), and the symptom is wrong pixels. Derive the spacing from <span class="k">LOD_COUNT</span> and the class step in the same commit, or five is a ceiling you will hit blind.</p>
+</div>
+
+<p>Two more quiet ones: <span class="k">view_lod_tier</span>'s <span class="k">.min(Lod::Detail)</span> is only correct while <span class="k">Detail</span> is the last variant <span class="cite">layer.rs:508</span> — appending is safe, inserting mid-list is not; and the baked-blob header size is derived from <span class="k">LOD_COUNT</span>, so <span class="k">BAKE_FORMAT_GEN</span> must be bumped or stale blobs silently become cache misses <span class="cite">gpu/bake.rs:67, :70</span>.</p>
+
+<h2>What goes in the new tier</h2>
+
+<p>A step at z9 is only worth having if something moves into it. The classes that most want splitting are the ones still shaped the way <span class="k">waterway</span> was <em>before</em> it was fixed — a <span class="k">has()</span> catch-all producing one width, one colour and one tier for an unbounded set of values:</p>
+
+<div class="tbl">
+<table>
+  <thead><tr><th>Collapse</th><th>Today</th><th>Citation</th></tr></thead>
+  <tbody>
+    <tr><td>Every green area — national park, city garden, farmland, allotment, cemetery, quarry, military</td><td class="num">all Region</td><td class="cite">style.rs:673-686</td></tr>
+    <tr><td><span class="k">has("landuse")</span> catch-all — any unlisted landuse value</td><td class="num">Region</td><td class="cite">style.rs:683</td></tr>
+    <tr><td>Every building <em>plus</em> every <span class="k">amenity=*</span>, one branch</td><td class="num">City</td><td class="cite">style.rs:689-691</td></tr>
+    <tr><td>Every label below city/town — village, suburb, hamlet, locality, quarter</td><td class="num">City</td><td class="cite">style.rs:882</td></tr>
+    <tr><td>All labels — there is no <span class="k">Detail</span> label tier anywhere</td><td class="num">saturates at City</td><td class="cite">style.rs:786-795</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>The natural occupant of a z9 tier is the middle of the green ladder: big natural cover (wood, forest, nature reserve) stays Country/Region, while city parks, gardens, farmland and the <span class="k">landuse</span> catch-all step on at z9 instead of z6. That is the same shape as the waterway fix, applied to the branch that still has the old shape.</p>
+
+<h2>The other ladder — and it is the one that moves bytes</h2>
+
+<p>There is a second, independent LOD ladder that the original question did not mention, and it is where every road on screen actually comes from. korp gates network classes <strong>server-side, as a <span class="k">WHERE class IN (…)</span> before the WKB decode</strong>. <span class="cite">map_networks.rs:885, :958</span></p>
+
+</div>
+
+<div class="wide">
+<figure>
+<svg viewBox="0 0 1000 210" role="img" aria-label="Two ladders on the same zoom axis: the draw tier ladder steps at 0, 6, 12, 15 while korp's server-side network class ladder steps at 0, 7, 9, 12, 14 — only z0 and z12 are shared.">
+  <g font-family="JetBrains Mono,monospace" font-size="11" fill="currentColor" text-anchor="middle" opacity=".45">
+    <text x="0" y="14">z0</text><text x="288" y="14">z6</text><text x="336" y="14">z7</text>
+    <text x="432" y="14">z9</text><text x="576" y="14">z12</text><text x="672" y="14">z14</text><text x="720" y="14">z15</text>
+  </g>
+  <line x1="0" y1="24" x2="960" y2="24" stroke="currentColor" stroke-width="1" opacity=".2"/>
+
+  <text x="0" y="58" font-family="Archivo,sans-serif" font-size="12" font-weight="600" fill="currentColor">DRAW TIERS (client cull)</text>
+  <g fill="#2E6F8E">
+    <circle cx="0" cy="78" r="5"/><circle cx="288" cy="78" r="5"/><circle cx="576" cy="78" r="5"/><circle cx="720" cy="78" r="5"/>
+  </g>
+  <line x1="0" y1="78" x2="720" y2="78" stroke="#2E6F8E" stroke-width="1.5" opacity=".35"/>
+  <text x="740" y="82" font-family="JetBrains Mono,monospace" font-size="11" fill="#2E6F8E">[0, 6, 12, 15]</text>
+
+  <text x="0" y="128" font-family="Archivo,sans-serif" font-size="12" font-weight="600" fill="currentColor">NETWORK CLASSES (server WHERE)</text>
+  <g fill="#B4682A">
+    <circle cx="0" cy="148" r="5"/><circle cx="336" cy="148" r="5"/><circle cx="432" cy="148" r="5"/><circle cx="576" cy="148" r="5"/><circle cx="672" cy="148" r="5"/>
+  </g>
+  <line x1="0" y1="148" x2="672" y2="148" stroke="#B4682A" stroke-width="1.5" opacity=".35"/>
+  <text x="740" y="152" font-family="JetBrains Mono,monospace" font-size="11" fill="#B4682A">[0, 7, 9, 12, 14]</text>
+
+  <!-- alignment marks -->
+  <g stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity=".3">
+    <line x1="0" y1="78" x2="0" y2="148"/>
+    <line x1="576" y1="78" x2="576" y2="148"/>
+  </g>
+  <text x="288" y="190" font-family="Archivo,sans-serif" font-size="11.5" font-weight="600" fill="currentColor" opacity=".6" text-anchor="middle">only z0 and z12 are shared — z6, z7, z9, z14 and z15 each move one ladder and not the other</text>
+</svg>
+<figcaption>Two ladders decide what a user sees, and they agree at two points out of seven. The client ladder drops geometry after it has crossed the wire; the server ladder never sends it. Only the second one saves bytes.</figcaption>
+</figure>
+</div>
+
+<div class="wrap">
+
+<p>The roads floors are <span class="k">[0, 7, 9, 12, 14]</span> <span class="cite">map_networks.rs:249</span>, and the deepest rung is the interesting one:</p>
+
+<div class="tbl">
+<table>
+  <thead><tr><th>Camera</th><th>Classes admitted</th><th class="num">Share of file</th></tr></thead>
+  <tbody>
+    <tr><td class="num">z ≤ 6</td><td>motorway, trunk, primary</td><td class="num">1.95%</td></tr>
+    <tr><td class="num">z7–z8</td><td>+ links, secondary</td><td class="num">4.43%</td></tr>
+    <tr><td class="num">z9–z11</td><td>+ tertiary, road, busway, bus_guideway</td><td class="num">8.66%</td></tr>
+    <tr><td class="num">z12–z13</td><td>+ residential, unclassified, living_street, pedestrian</td><td class="num">28.51%</td></tr>
+    <tr><td class="num">z ≥ 14</td><td><strong>no filter at all</strong> — service, track, footway, cycleway, steps</td><td class="num">71.5%</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="callout warn">
+  <p class="h">The real bandwidth question</p>
+  <p>At z14 the ladder stops filtering entirely and admits 71.5% of the file — 599 416 <span class="k">service</span> ways, 316 960 <span class="k">track</span>, 265 012 <span class="k">footway</span>. The client-side <span class="k">Lod</span> tier then throws most of it away after it has already crossed the wire. If the goal is a faster map rather than a cleaner one, <strong>this ladder is the lever, not <span class="k">LOD_TIER_ZOOMS</span></strong> — and it is one <span class="k">WHERE</span> clause, not a re-cut.</p>
+</div>
+
+<h2>What the tests will do</h2>
+
+<p>The ladder is guarded better than most of this codebase, which is why the respace is tractable at all. Two tests derive their expectations from the constants and <strong>survive a respace untouched</strong>: <span class="k">the_lod_ladder_is_one_rule_and_the_tier_is_unchanged</span> sweeps 2 201 cameras against a ladder-derived oracle <span class="cite">layer.rs:4262</span>, and <span class="k">the_ladder_floors_over_sparse_levels</span> walks every rung and both sides of every step <span class="cite">lod_one_threshold.rs:233</span>.</p>
+
+<p>These will go red and need updating, all of them for the right reason:</p>
+
+<ul>
+  <li>Hardcoded breakpoints <span class="k">5.99→0, 6.0→1, 11.99→1, 12.0→2, 14.99→2, 15.0→3</span> <span class="cite">layer.rs:4324-4330</span></li>
+  <li>The eight-camera <span class="k">state_json</span> sweep, which also asserts <span class="k">seen.len() == LOD_COUNT</span> <span class="cite">layer.rs:4506-4518</span></li>
+  <li><span class="k">lod_sizes() == [1,1,1,1]</span> and the "a footway must NOT draw at the city tier" assertion <span class="cite">lib.rs:1726-1739</span></li>
+  <li>The control test asserting exactly <span class="k">401</span> violations for a three-rung pyramid <span class="cite">lod_one_threshold.rs:201</span></li>
+  <li>The framebuffer test <span class="k">a_ditch_is_not_drawn_at_a_region_zoom_and_a_river_is</span>, which hardcodes cameras 8.0 and 15.5 <span class="cite">paint_order_pixels.rs:404</span></li>
+  <li>A literal four-element tier loop <span class="cite">facett-map3d/tests/scene_scale_metric_constants.rs:770</span></li>
+</ul>
+
+<p>Two gaps worth closing while you are in there: <span class="k">grid_matches_brute_force_over_a_viewport_sweep</span> only sweeps <span class="k">lod in 0..=2</span> and therefore misses <span class="k">Detail</span> today <span class="cite">index.rs:441</span>; and korp's <span class="k">DEFAULT_TILE_ZOOMS: [u8; 4]</span> is a bare literal with no link to <span class="k">LOD_COUNT</span>, with its mirror in a different repo entirely <span class="cite">korp/src/map_tiles.rs:325; osm-katana/src/tiles.rs:221</span>.</p>
+
+<h2>Order of work</h2>
+
+<ol>
+  <li><strong>Derive <span class="k">tier_rank</span> from <span class="k">LOD_COUNT</span> and the class step</strong>, and add a test that fails when a tier offset reaches the class spacing. This is the silent breaker; do it before touching the count.</li>
+  <li><strong><span class="k">LOD_COUNT</span> 4 → 5, <span class="k">LOD_TIER_ZOOMS</span> → <span class="k">[0, 6, 9, 12, 15]</span>.</strong> Follow the three compile errors. Bump <span class="k">BAKE_FORMAT_GEN</span>.</li>
+  <li><strong>Split the green ladder</strong> into the new tier, in the shape the waterway fix used.</li>
+  <li><strong>Update the six test sites</strong> above, and fix the <span class="k">0..=2</span> sweep to cover every tier.</li>
+  <li><strong>Correct the stale three-tier comments</strong> in <span class="k">cull.wgsl</span>, <span class="k">layer.rs</span>, <span class="k">style.rs</span>, <span class="k">index.rs</span> and korp's <span class="k">"6,9,12"</span> UI hint — they are why this keeps being re-litigated.</li>
+  <li><strong>Separately, and probably first if speed is the goal:</strong> give the network ladder a rung above z14 so the deepest tier stops meaning "send everything".</li>
+</ol>
+
+<h2>Not settled here</h2>
+
+<ul>
+  <li><strong>Whether five is the right number.</strong> Five is what the pyramid can back and what <span class="k">tier_rank</span> can hold. Six needs both a re-cut and a paint-order rework.</li>
+  <li><strong>A coarse rung below z6.</strong> Making z3 mean anything is an osm-katana cut change. Whether the country view needs it is a cartographic call, not a measurement.</li>
+  <li><strong>The 3% / 71% cache split</strong> from the earlier write-up is unsourced in-tree and should not be quoted until someone re-measures it.</li>
+  <li><strong>The second ladder in <span class="k">facett-geomap/src/osm2d.rs:1391</span></strong> — a separate three-tier rule that never emits <span class="k">Detail</span> and that a respace will not reach. Out of the korp map path, but it is a <span class="k">Lod</span> consumer.</li>
+</ul>
+
+<footer>
+  <p>Sources are file:line references into facett, korp and znippy-zoomies as of 2026-08-25. Claims marked stale were verified against the current tree, not carried forward from earlier notes.</p>
+</footer>
+</div>
