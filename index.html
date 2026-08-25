@@ -140,7 +140,7 @@
 <header>
   <p class="eyebrow">facett · map LOD · design note</p>
   <h1>The z9 Rung</h1>
-  <p class="lede">The draw filter has four steps and the camera has nineteen. The fix that was asked for was z3–z15. The fix that is actually free is one rung at z9 — and three of the premises behind the original question are already dead.</p>
+  <p class="lede">The draw filter has four steps and the camera has nineteen. The fix that was asked for was z3–z15. The band that is actually real is z9–z11, it is already paid for at 23.16× the bytes of z6, and no ladder edit makes those bytes go away — only makes them buy something.</p>
   <p class="meta">2026-08-25 · facett-map · korp · znippy-zoomies/osm-katana · every claim carries file:line</p>
 </header>
 
@@ -152,7 +152,13 @@
 
 <div class="callout stop">
   <p class="h">Three premises behind the original question are stale</p>
-  <p>The waterway "blue hairball" is <strong>fixed</strong>. OSM <span class="k">layer</span>/<span class="k">bridge</span>/<span class="k">tunnel</span> <strong>are read</strong>, so draw order no longer follows load order. And the pyramid is <strong>four rungs [6, 9, 12, 15]</strong>, not a continuous z2–z15 range. Anything built on the older write-up needs re-reading first.</p>
+  <p>The waterway "blue hairball" is <strong>fixed</strong>. OSM <span class="k">layer</span>/<span class="k">bridge</span>/<span class="k">tunnel</span> <strong>are read</strong> — but see the warning below, because that cure reached only one of the two painters. And the pyramid is <strong>four rungs [6, 9, 12, 15]</strong>, not a continuous z2–z15 range. Anything built on the older write-up needs re-reading first.</p>
+</div>
+
+<div class="callout stop">
+  <p class="h">The draw-order bug is still shipping — in the other painter</p>
+  <p>The <span class="k">layer</span>/<span class="k">bridge</span>/<span class="k">tunnel</span> cure is real and covers both lanes of <span class="k">facett-map</span>. It does not cover <strong><span class="k">facett-geomap</span>, which holds a second complete 2D OSM painter over the same <span class="k">Way</span> type</strong> with no reference to the cure at all. Three defects there: its band ladder is the 10/20/30/40 shape the cure's own preamble names as defect two; its lines sort by a width bucket with a <strong>stable</strong> sort, so ties fall back to decode order; and <strong>its fills are not sorted at all</strong> — the reported bug verbatim.</p>
+  <p>Both painters are live in the same korp binary: <strong>MapFacet</strong> and the <strong>Cases-mode pane</strong>. So "is the draw-order bug fixed?" has two answers depending on which pane you were looking at, and that is why it kept coming back. <span class="cite">facett-geomap/src/osm2d.rs:2093</span></p>
 </div>
 
 <h2>Corrections first</h2>
@@ -183,8 +189,8 @@
     </tr>
     <tr>
       <td>z2–z10 = 1.43 GB = 3% of cache; z14 alone = 71%</td>
-      <td><span class="tag stale">Unsourced</span></td>
-      <td>No such breakdown exists in-tree. Real measured figures nearby: whole Sweden pyramid <strong>48 GB</strong>; z12 = 3.7 GB / 28 488 tiles; z15 = 44 GB / 1 560 677 tiles. <span class="cite">map_cache.rs:394; map_scene.rs:1077-1080</span></td>
+      <td><span class="tag stale">Superseded</span></td>
+      <td>The real walk was taken on the live extract and is cited below. Per-rung: z6 = 19 tiles / 19 113 939 B · z9 = 676 / 442 768 951 B · z12 = 28 488 / 3 884 716 129 B · z15 = 1 560 752 / 43 388 512 204 B, totalling 1 589 935 tiles — the pyramid's own published count. <span class="cite">facett a38c1e7e</span></td>
     </tr>
   </tbody>
 </table>
@@ -292,7 +298,12 @@
 
 <div class="callout">
   <p class="h">The one-line version</p>
-  <p>z3–z15 cannot be bought with a constant. z9 can. Everything below z6 needs a new coarse rung in the cut before a tier there means anything — that is an osm-katana change, not a facett one.</p>
+  <p>z3–z15 cannot be bought with a constant, because nothing below z6 exists to draw. The band that <em>is</em> real is z9–z11, and it is already paid for.</p>
+</div>
+
+<div class="callout warn">
+  <p class="h">Careful: no option here reduces bytes</p>
+  <p>Fetch is driven by the <strong>pyramid</strong>, not the tier ladder — <span class="k">lod_level(pyramid, z)</span> returns z9 for cameras 9–11 no matter what <span class="k">LOD_TIER_ZOOMS</span> says. So moving the Region step 6→9 does <em>not</em> stop the z9 fetch and does not save a byte; it makes cameras 6–8 draw Country instead. What both real options remove is the <strong>waste</strong> — bytes arriving that buy no change in what is drawn — not the traffic. Any claim that a ladder edit "eliminates the 23.16× byte spike" has confused the two ladders.</p>
 </div>
 
 <h2>The change</h2>
